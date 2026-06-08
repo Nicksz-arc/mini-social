@@ -1,0 +1,92 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <!-- Formulário para Nova Postagem -->
+    <div class="bg-white p-4 rounded-xl border border-gray-200 mb-6 shadow-sm">
+        <form action="{{ url_for('new_post') }}" method="POST" enctype="multipart/form-data">
+            <textarea name="caption" class="w-full border-none focus:ring-0 resize-none text-sm p-2" rows="2" placeholder="O que você está pensando?" required></textarea>
+            <div class="flex justify-between items-center mt-2 pt-3 border-t border-gray-100">
+                <input type="file" name="image" accept="image/*" required class="text-sm text-gray-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                <button type="submit" class="bg-blue-500 text-white px-5 py-1.5 rounded-lg font-medium hover:bg-blue-600 transition text-sm">Publicar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Lista de Publicações -->
+    {% for post in posts %}
+    <div class="bg-white rounded-xl border border-gray-200 mb-6 shadow-sm overflow-hidden">
+        
+        <!-- Cabeçalho do Post -->
+        <div class="p-3 flex items-center justify-between border-b border-gray-50">
+            <a href="{{ url_for('profile', username=post.author.username) }}" class="flex items-center gap-3 font-semibold text-sm hover:text-gray-600 transition">
+                {% if post.author.profile_pic == 'default' %}
+                    <img src="https://ui-avatars.com/api/?name={{ post.author.username }}&background=random" class="w-8 h-8 rounded-full">
+                {% else %}
+                    <img src="{{ url_for('static', filename='uploads/' + post.author.profile_pic) }}" class="w-8 h-8 rounded-full object-cover border">
+                {% endif %}
+                {{ post.author.username }}
+            </a>
+            
+            {% if post.author == current_user %}
+            <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir?');">
+                <button type="submit" class="text-gray-400 hover:text-red-500 transition"><i class="ph ph-trash text-lg"></i></button>
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Imagem do Post -->
+        <img src="{{ url_for('static', filename='uploads/' + post.image_file) }}" class="w-full object-cover max-h-[600px] bg-gray-100">
+        
+        <!-- Ações e Comentários -->
+        <div class="p-4">
+            <div class="flex gap-4 mb-2">
+                <form action="{{ url_for('like_post', post_id=post.id) }}" method="POST" class="inline">
+                    <button type="submit" class="flex items-center text-3xl {% if current_user in post.likes|map(attribute='user') %}text-red-500{% else %}text-gray-800 hover:text-gray-500{% endif %} transition">
+                        <i class="ph {% if current_user in post.likes|map(attribute='user') %}ph-heart-fill{% else %}ph-heart{% endif %}"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <div class="font-semibold text-sm mb-1">{{ post.likes|length }} curtidas</div>
+            <div class="text-sm mb-3">
+                <a href="{{ url_for('profile', username=post.author.username) }}" class="font-bold mr-1 hover:underline">{{ post.author.username }}</a>
+                {{ post.caption }}
+            </div>
+            
+            <div class="text-xs text-gray-400 mb-3 uppercase tracking-wide">{{ post.date_posted.strftime('%d/%m/%Y às %H:%M') }}</div>
+
+            <!-- Lista de Comentários -->
+            {% if post.comments %}
+            <div class="border-t border-gray-100 pt-3 mb-3">
+                {% for comment in post.comments %}
+                <div class="text-sm mb-1 flex justify-between items-center group">
+                    <div>
+                        <a href="{{ url_for('profile', username=comment.user.username) }}" class="font-bold mr-1 hover:underline">{{ comment.user.username }}</a>
+                        <span class="text-gray-800">{{ comment.text }}</span>
+                    </div>
+                    {% if comment.user == current_user %}
+                    <form action="{{ url_for('delete_comment', comment_id=comment.id) }}" method="POST" class="inline opacity-0 group-hover:opacity-100 transition">
+                        <button type="submit" class="text-red-500 text-xs hover:text-red-700"><i class="ph ph-x"></i></button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Adicionar Comentário -->
+            <form action="{{ url_for('comment_post', post_id=post.id) }}" method="POST" class="flex gap-2 items-center border-t border-gray-100 pt-3">
+                <input type="text" name="text" placeholder="Adicione um comentário..." class="flex-1 text-sm border-none focus:ring-0 p-0 bg-transparent" required>
+                <button type="submit" class="text-blue-500 font-semibold text-sm hover:text-blue-700">Publicar</button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center text-gray-500 mt-16 flex flex-col items-center">
+        <i class="ph ph-camera text-6xl text-gray-300 mb-4"></i>
+        <h2 class="text-xl font-medium text-gray-800 mb-2">Nenhuma publicação ainda</h2>
+        <p>Faça a primeira postagem para começar!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

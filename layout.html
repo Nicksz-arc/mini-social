@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniSocial</title>
+    <!-- Tailwind CSS (Estilização Moderna) -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+    <!-- Phosphor Icons (Ícones) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased pb-16 md:pb-0">
+
+    {% if current_user.is_authenticated %}
+    <!-- Navbar Desktop (Fica no topo) -->
+    <nav class="bg-white border-b sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="{{ url_for('feed') }}" class="text-xl font-extrabold tracking-tighter text-black" style="font-family: serif;">MiniSocial</a>
+            
+            <form action="{{ url_for('search') }}" method="GET" class="hidden md:block relative w-64">
+                <input type="text" name="q" placeholder="Buscar usuários..." class="w-full bg-gray-100 border-none rounded-lg text-sm px-4 py-1.5 focus:ring-0">
+            </form>
+
+            <div class="hidden md:flex gap-5 items-center text-gray-800">
+                <a href="{{ url_for('feed') }}" class="text-2xl hover:text-blue-500 transition"><i class="ph ph-house"></i></a>
+                <a href="{{ url_for('search') }}" class="text-2xl hover:text-blue-500 transition"><i class="ph ph-magnifying-glass"></i></a>
+                <a href="{{ url_for('profile', username=current_user.username) }}" class="text-2xl hover:text-blue-500 transition"><i class="ph ph-user"></i></a>
+                <a href="{{ url_for('settings') }}" class="text-2xl hover:text-blue-500 transition"><i class="ph ph-gear"></i></a>
+                <a href="{{ url_for('logout') }}" class="text-2xl text-red-500 hover:text-red-600 transition"><i class="ph ph-sign-out"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bottom Navigation Bar for Mobile -->
+    <nav class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t z-50 flex justify-around py-3 text-gray-800">
+        <a href="{{ url_for('feed') }}" class="text-2xl"><i class="ph ph-house"></i></a>
+        <a href="{{ url_for('search') }}" class="text-2xl"><i class="ph ph-magnifying-glass"></i></a>
+        <a href="{{ url_for('profile', username=current_user.username) }}" class="text-2xl"><i class="ph ph-user"></i></a>
+        <a href="{{ url_for('settings') }}" class="text-2xl"><i class="ph ph-gear"></i></a>
+    </nav>
+    {% endif %}
+
+    <main class="max-w-4xl mx-auto p-4 md:mt-4">
+        <!-- Alertas de Sucesso/Erro -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="p-4 mb-6 text-sm rounded-lg font-medium shadow-sm {% if category == 'success' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <!-- Conteúdo das Páginas -->
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

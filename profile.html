@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto md:px-8">
+    
+    <!-- Cabeçalho do Perfil -->
+    <div class="flex flex-col md:flex-row items-center md:items-start gap-6 md:gap-16 mb-10 border-b border-gray-200 pb-10">
+        <div class="flex-shrink-0">
+            {% if user.profile_pic == 'default' %}
+                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=random&size=150" class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover">
+            {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}" class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-2 border-gray-200">
+            {% endif %}
+        </div>
+        
+        <div class="flex-1 text-center md:text-left flex flex-col items-center md:items-start">
+            <div class="flex flex-col md:flex-row items-center gap-4 mb-5 w-full justify-center md:justify-start">
+                <h2 class="text-2xl font-light">{{ user.username }}</h2>
+                
+                {% if user == current_user %}
+                    <a href="{{ url_for('settings') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-900 px-4 py-1.5 rounded-lg font-medium text-sm transition border border-gray-300 shadow-sm">Editar Perfil</a>
+                {% else %}
+                    <form action="{{ url_for('follow', username=user.username) }}" method="POST">
+                        {% if current_user.is_following(user) %}
+                            <button type="submit" class="bg-gray-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-gray-300 px-6 py-1.5 rounded-lg font-medium text-sm transition shadow-sm">Deixar de Seguir</button>
+                        {% else %}
+                            <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-8 py-1.5 rounded-lg font-medium text-sm transition shadow-sm">Seguir</button>
+                        {% endif %}
+                    </form>
+                {% endif %}
+            </div>
+            
+            <div class="flex justify-center md:justify-start gap-8 mb-5 text-gray-800 text-sm md:text-base">
+                <span><span class="font-bold">{{ user.posts|length }}</span> publicações</span>
+                <a href="{{ url_for('followers', username=user.username) }}" class="hover:text-gray-500 cursor-pointer"><span class="font-bold">{{ user.followers.count() }}</span> seguidores</a>
+                <a href="{{ url_for('following', username=user.username) }}" class="hover:text-gray-500 cursor-pointer"><span class="font-bold">{{ user.followed.count() }}</span> seguindo</a>
+            </div>
+            
+            <div class="text-sm font-medium whitespace-pre-line max-w-md">{{ user.bio }}</div>
+        </div>
+    </div>
+
+    <!-- Grade de Fotos -->
+    <div class="grid grid-cols-3 gap-1 md:gap-6">
+        {% for post in user.posts|sort(attribute='date_posted', reverse=True) %}
+        <div class="aspect-square relative group bg-gray-100">
+            <img src="{{ url_for('static', filename='uploads/' + post.image_file) }}" class="w-full h-full object-cover">
+            <!-- Overlay Hover (Curtidas e Comentários) -->
+            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition duration-200">
+                <div class="flex gap-6 text-white font-bold text-lg">
+                    <span class="flex items-center gap-2"><i class="ph-fill ph-heart"></i> {{ post.likes|length }}</span>
+                    <span class="flex items-center gap-2"><i class="ph-fill ph-chat-circle"></i> {{ post.comments|length }}</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-span-3 text-center text-gray-500 py-16">
+            <div class="mb-4"><i class="ph ph-camera-slash text-5xl text-gray-300"></i></div>
+            Ainda não há publicações.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

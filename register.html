@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="max-w-sm mx-auto bg-white p-8 rounded-xl border border-gray-200 shadow-sm mt-10 md:mt-20">
+    <h1 class="text-4xl font-extrabold text-center mb-8 text-black" style="font-family: serif;">MiniSocial</h1>
+    <h2 class="text-center text-gray-500 font-medium mb-6">Cadastre-se para ver fotos dos seus amigos.</h2>
+    <form action="{{ url_for('register') }}" method="POST" class="flex flex-col gap-4">
+        <input type="text" name="username" placeholder="Nome de usuário (sem espaços)" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+        <input type="password" name="password" placeholder="Criar Senha" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+        <button type="submit" class="w-full text-white bg-blue-500 hover:bg-blue-600 font-semibold rounded-lg text-sm px-5 py-2.5 text-center mt-2 transition shadow-sm">Cadastrar</button>
+    </form>
+    
+    <div class="mt-8 pt-6 border-t border-gray-100 text-center text-sm text-gray-600">
+        Já tem uma conta? <a href="{{ url_for('login') }}" class="text-blue-500 font-semibold hover:underline">Faça Login</a>
+    </div>
+</div>
+{% endblock %}

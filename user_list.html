@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-6 rounded-xl shadow-sm border border-gray-200 mt-4">
+    <div class="flex items-center gap-3 mb-6 border-b pb-4">
+        <a href="javascript:history.back()" class="text-gray-500 hover:text-black text-2xl transition"><i class="ph ph-arrow-left"></i></a>
+        <h2 class="text-xl font-bold text-gray-900">{{ title }}</h2>
+    </div>
+    
+    <div class="flex flex-col gap-2">
+        {% for u in users %}
+        <a href="{{ url_for('profile', username=u.username) }}" class="flex items-center gap-3 hover:bg-gray-50 p-2 rounded-lg transition">
+            {% if u.profile_pic == 'default' %}
+                <img src="https://ui-avatars.com/api/?name={{ u.username }}&background=random" class="w-12 h-12 rounded-full">
+            {% else %}
+                <img src="{{ url_for('static', filename='uploads/' + u.profile_pic) }}" class="w-12 h-12 rounded-full object-cover border border-gray-200">
+            {% endif %}
+            <span class="font-semibold text-gray-900">{{ u.username }}</span>
+        </a>
+        {% else %}
+        <div class="text-center text-gray-500 py-6">
+            <p>Lista vazia.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
